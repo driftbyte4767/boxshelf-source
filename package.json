@@ -53,5 +53,8 @@
       "onlyLoadAppFromAsar": true,
       "enableCookieEncryption": true
     }
+  },
+  "dependencies": {
+    "@xhayper/discord-rpc": "^1.5.1"
   }
 }
