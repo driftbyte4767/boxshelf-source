@@ -3027,7 +3027,6 @@ const scanOnce = () => {
   return scanning;
 };
 handle('library:scan', async (arg) => {
-  
   const lib = await scanOnce(),
     json = JSON.stringify(lib);
   lastLib = lib;
