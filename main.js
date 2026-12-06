@@ -1612,6 +1612,13 @@ function onExit(info) {
   clearTimeout(coverTimer);
   coverTimer = null;
   bringBack();
+  bringBack();
+
+  try {
+    rpc.updateActivity(rpc.setBrowsing(countGames(lastLib)));
+  } catch (error) {
+    console.error(error.message);
+  }
   if (cfg.ui.homeMenu === false) focusOnlyHelper();
   // (beta.6) the taskbar comes back once the shelf has the focus again (bringBack)
   if (alive()) win.webContents.send('run:exited', info);
@@ -3020,10 +3027,14 @@ const scanOnce = () => {
   return scanning;
 };
 handle('library:scan', async (arg) => {
+  
   const lib = await scanOnce(),
     json = JSON.stringify(lib);
   lastLib = lib;
-  rpc.updateActivity(rpc.setBrowsing(countGames(lastLib)));
+
+  if (!launcher.isRunning()) {
+    rpc.updateActivity(rpc.setBrowsing(countGames(lastLib)));
+  }
   artstudio.forget();
   // ifChanged: the shelf already shows last session's library; when nothing changed, say so instead of sending the
   // whole library (about a megabyte) back for the screen to unpack and compare, which stalled the shelf as it appeared
@@ -5243,8 +5254,14 @@ async function launchGameNow(systemId, file, sc) {
     await wiimote.pause();
   await taskbarHide(); // (beta.6) gone before the emulator's first window can show
   let r;
+  const gameTitle = gameTitleOf(systemId, file);
+  const systemName =
+    CONSOLES.find((system) => system.id === systemId)?.name ?? systemId;
   try {
-    r = launcher.launchGame(sc, rom, onExit, extra, env);
+    r = launcher.launchGame(sc, rom, onExit, extra, env, () => {
+      const activity = rpc.setPlaying(gameTitle, systemName);
+      rpc.updateActivity(activity);
+    });
   } catch (e) {
     wiimote.resume();
     taskbarShow('the game did not start');
