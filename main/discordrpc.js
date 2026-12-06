@@ -6,6 +6,9 @@ const client = new Client({ clientId });
 
 client.on('ready', () => {
   console.log('Discord RPC is ready');
+
+  const activity = setBrowsing(5445);
+  updateActivity(activity);
 });
 
 function setPlaying(title, system) {
@@ -30,8 +33,15 @@ function connect() {
   return client.login();
 }
 
+function updateActivity(activity) {
+  return client.user
+    ?.setActivity(activity)
+    .catch((error) => console.error(error.message));
+}
+
 module.exports = {
   setPlaying,
   setBrowsing,
   connect,
+  updateActivity,
 };
