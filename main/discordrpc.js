@@ -3,12 +3,13 @@ const { Client } = require('@xhayper/discord-rpc');
 const clientId = '1579138501159551046';
 
 const client = new Client({ clientId });
-
+let currentActivity = null;
 client.on('ready', () => {
   console.log('Discord RPC is ready');
 
-  const activity = setBrowsing(5445);
-  updateActivity(activity);
+  if (currentActivity !== null) {
+    updateActivity(currentActivity);
+  }
 });
 
 function setPlaying(title, system) {
@@ -34,6 +35,7 @@ function connect() {
 }
 
 function updateActivity(activity) {
+  currentActivity = activity;
   return client.user
     ?.setActivity(activity)
     .catch((error) => console.error(error.message));
